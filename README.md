@@ -6,10 +6,10 @@ A collection of agent skills for [Claude Code](https://claude.ai/code) and other
 
 ```bash
 # All skills (global)
-npx skills add calvinvette/skills -g
+npx skills add calvincchan/skills -g
 
 # Single skill
-npx skills add calvinvette/skills --skill setup-calvin-supabase-project -g
+npx skills add calvincchan/skills --skill setup-calvin-supabase-project -g
 ```
 
 ## Skills
