@@ -20,12 +20,12 @@ npx skills add <your-github-username>/skills --skill setup-calvin-supabase-proje
 
 | Skill | Description |
 |-------|-------------|
-| [`setup-calvin-supabase-project`](./setup-calvin-supabase-project/SKILL.md) | Wire a Supabase repo for great DX with Claude Code and Matt Pocock's engineering framework. Run once on a new or cloned project. |
+| [`setup-calvin-supabase-project`](./skills/setup-calvin-supabase-project/SKILL.md) | Wire a Supabase repo for great DX with Claude Code and Matt Pocock's engineering framework. Run once on a new or cloned project. |
 
 ## Adding a New Skill
 
-1. Create a subdirectory: `mkdir my-new-skill`
-2. Add `my-new-skill/SKILL.md` with YAML frontmatter:
+1. Create a subdirectory: `mkdir skills/my-new-skill`
+2. Add `skills/my-new-skill/SKILL.md` with YAML frontmatter:
 
 ```yaml
 ---
