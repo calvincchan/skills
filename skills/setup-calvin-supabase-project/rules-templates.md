@@ -155,4 +155,4 @@ Replace `<FRONTEND_TYPES_PATH>` with the actual path, e.g.:
 
 Add more `cp` lines for additional targets (e.g. a backend types path).
 
-Ask the user for this path before creating the file (Step 4 of the skill).
+Ask the user for this path before creating the file (Step 5 of the skill).

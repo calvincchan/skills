@@ -10,7 +10,20 @@ Wire a Supabase repo for great DX with Claude Code and Matt Pocock's engineering
 
 ## Steps
 
-### 1. Domain context — /ask-matt → /grill-with-docs → /domain-modeling
+### 1. Engineering skills prereq — /setup-matt-pocock-skills
+
+Check whether the Matt Pocock engineering skills have been configured for this repo.
+
+Required files:
+- `docs/agents/issue-tracker.md`
+- `docs/agents/triage-labels.md`
+- `docs/agents/domain.md`
+
+If any are missing, invoke `/setup-matt-pocock-skills` and complete it fully before continuing. The domain modeling step (Step 2) writes to `CONTEXT.md` and `docs/adr/` — both of which that skill sets up expectations for.
+
+Done when: all three `docs/agents/` files exist.
+
+### 2. Domain context — /ask-matt → /grill-with-docs → /domain-modeling
 
 Invoke `/ask-matt`. Enter the main flow and steer to `/grill-with-docs`.
 
@@ -27,7 +40,7 @@ After the grill session completes, invoke `/domain-modeling` to commit the findi
 
 Done when: `CONTEXT.md` exists at project root with a populated glossary section.
 
-### 2. Start/stop config — CLAUDE.md
+### 3. Start/stop config — CLAUDE.md
 
 Check `CLAUDE.md` for lines containing `supabase start` and `supabase stop`.
 
@@ -46,7 +59,7 @@ Stop:  <command>
 
 Done when: `CLAUDE.md` contains both start and stop commands.
 
-### 3. Postgres best-practices skill — CLAUDE.md
+### 4. Postgres best-practices skill — CLAUDE.md
 
 Check `CLAUDE.md` for a `## Skills` section mentioning `supabase-postgres-best-practices`.
 
@@ -60,7 +73,7 @@ Use `/supabase-postgres-best-practices` for all schema design, RLS policy, migra
 
 Done when: `CLAUDE.md` contains that instruction.
 
-### 4. Rules files & helper scripts
+### 5. Rules files & helper scripts
 
 Check `.claude/rules/` for the four convention files. Create any missing using templates from [rules-templates.md](rules-templates.md):
 
@@ -87,7 +100,7 @@ After creating scripts: `chmod +x new.sh dump.sh gen-types.sh`
 
 Done when: all 4 rules files exist + all 3 scripts exist and are executable.
 
-### 5. CLI commands reference
+### 6. CLI commands reference
 
 Create or update `.claude/rules/supabase-commands.md` by copying content from [commands.md](commands.md).
 
