@@ -111,6 +111,12 @@ orphaned agent) before upgrading.
 point. Conceptually the wrapper offers: a live tiled dashboard; traffic history + per-
 process bandwidth ("why the spike"); merged application + system logs; and a **one-shot
 text health report** suitable for a cron job that appends to a rotating logfile.
+**Reference implementation:** `templates/srvmon` (dispatcher over glances/btop/vnstat/
+nethogs/journalctl) and `templates/srvmon-report` (the cron-safe text report). Install both
+to `/usr/local/bin`, adapt `PUB_IF` to the primary interface, then wire the report into a
+cron job + logrotate as documented in the report's header — e.g. an hourly
+`/etc/cron.d/srvmon-health` appending to `/var/log/srvmon/health.log`, rotated by
+`/etc/logrotate.d/srvmon`.
 **Gate:** the text report runs clean (and, if logged, contains no terminal escape codes).
 
 ### 7. Reboot safety + schedule
@@ -121,6 +127,27 @@ services. Optionally schedule a maintenance-reboot window.
 the apps.
 **Final gate:** new kernel active · swap up · zero pending CVEs · reboot flag clear · all
 apps online · all target services active · firewall active · root SSH key-only.
+
+### 8. Record — leave docs on the host for the next session
+**Objective:** so a future session (human or agent) skips re-recon, write two Markdown files
+**to the admin user's home dir** (`~`) on the target:
+
+- **`~/README.md` — the host reference.** A living snapshot of *what this server is*: identity
+  (host, provider, public/private IPs, primary interface, OS/kernel, specs, admin user), its
+  purpose, **every domain it serves** (and notable ones it does *not* — e.g. names that resolve
+  elsewhere), TLS reality (which cert actually serves, expiry, any orphans), web-proxy routing,
+  the app/process inventory + where their configs live, the firewall model (**both** host
+  firewall *and* any container-layer rules), security posture, the monitoring entry point (and
+  where its health log lands), and a **gotchas/lore** section. Rewrite in place each session so
+  it stays current.
+- **`~/LOGBOOK.md` — append-only change journal, newest entry on top.** One dated entry per
+  session: the incident (if any), each change made, decisions the owner made, and findings left
+  unchanged. Never edit or delete past entries — **merge** any pre-existing logbook's history in
+  rather than overwriting it (back it up first). README says *what is true now*; LOGBOOK says
+  *what changed and why*. Cross-link them.
+
+**Gate:** both files exist in `~`, README reflects the post-hardening state, and the LOGBOOK's
+newest entry summarizes this session (with prior history preserved).
 
 ## Failure lore (worth encoding)
 

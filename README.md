@@ -34,4 +34,6 @@ Covers:
 - Golden rules (keep SSH open, map every port before firewalling, verify apps after each change)
 - Read-only recon → port mapping → firewall → SSH hardening + brute-force jail
 - Swap, repo-audited patching, offline/FOSS monitoring, reboot-safety gates
+- Ships `srvmon` — a `templates/` observability wrapper (glances/btop/vnstat/nethogs/journalctl) + a cron-safe text health report
+- Leaves host docs behind (`~/README.md` reference + append-only `~/LOGBOOK.md`) so future sessions skip re-recon
 - Encoded failure lore (dead repo blocks all updates; reboot before persistence loses apps)

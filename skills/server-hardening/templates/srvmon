@@ -1,0 +1,16 @@
+#!/bin/sh
+# srvmon - one entry point for server observability (all FOSS/offline).
+# Template from the `server-hardening` skill (Phase 6). Install to
+# /usr/local/bin/srvmon (chmod +x). Requires: glances, btop, vnstat, nethogs.
+# Adapt PUB_IF to the host's primary network interface.
+PUB_IF=eth0
+case "$1" in
+  dash|"")   exec glances ;;                                       # live tiled dashboard
+  top)       exec btop ;;                                          # process/resource TUI
+  net)       shift; exec vnstat -i "$PUB_IF" "${@:--d}" ;;         # traffic history (day default)
+  bw)        exec sudo nethogs "$PUB_IF" ;;                        # live per-process bandwidth
+  logs)      shift; exec journalctl -f -n "${1:-200}" ;;           # merged system+service logs
+  dlogs)     shift; exec docker logs -f --tail "${2:-100}" "$1" ;; # a single container's log
+  report)    exec /usr/local/bin/srvmon-report ;;                 # one-shot plain-text health report
+  *) echo "usage: srvmon {dash|top|net|bw|logs|dlogs <ctr>|report}"; exit 1 ;;
+esac
