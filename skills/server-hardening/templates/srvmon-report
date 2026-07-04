@@ -1,0 +1,53 @@
+#!/bin/sh
+# One-shot plain-text server health report. No ANSI/escape codes -> cron/logfile safe.
+# Template from the `server-hardening` skill (Phase 6). Install to
+# /usr/local/bin/srvmon-report (chmod +x). Run as root for full fail2ban/ufw data.
+#
+# Wire into a rotating logfile via cron, e.g. /etc/cron.d/srvmon-health:
+#   17 * * * * root /usr/local/bin/srvmon-report >> /var/log/srvmon/health.log 2>&1
+# plus a matching /etc/logrotate.d/srvmon (weekly, rotate 8, copytruncate).
+#
+# Adapt PUB_IF to the host's primary network interface.
+export LANG=C LC_ALL=C
+PUB_IF=eth0
+bar() { echo "======================================================================"; }
+bar
+echo "srvmon health report  $(date '+%Y-%m-%d %H:%M:%S %Z')  host=$(hostname)"
+bar
+echo "[uptime/kernel]"
+echo "  kernel : $(uname -r)   running $(uptime -p)"
+if [ -f /var/run/reboot-required ]; then
+  echo "  REBOOT : *** required *** ($(tr '\n' ' ' < /var/run/reboot-required.pkgs 2>/dev/null))"
+else
+  echo "  reboot : not required"
+fi
+echo "[load/cpu]"
+echo "  cores  : $(nproc)   loadavg : $(awk '{print $1, $2, $3}' /proc/loadavg)"
+echo "[memory]"
+free -h | awk '/Mem:/{printf "  ram    : %s used / %s total  (avail %s)\n",$3,$2,$7} /Swap:/{printf "  swap   : %s used / %s total\n",$3,$2}'
+echo "[disk]"
+df -h / | awk 'NR==2{printf "  root   : %s used / %s (%s full)\n",$3,$2,$5}'
+echo "[top cpu]"
+ps -eo pcpu,pmem,comm --sort=-pcpu | awk 'NR>1 && NR<=6{printf "  %5s%%cpu %5s%%mem  %s\n",$1,$2,$3}'
+echo "[docker]"
+if command -v docker >/dev/null 2>&1; then
+  echo "  running: $(docker ps -q | wc -l) / $(docker ps -aq | wc -l) containers"
+  unhealthy=$(docker ps --filter health=unhealthy --format '{{.Names}}' | tr '\n' ' ')
+  [ -n "$unhealthy" ] && echo "  UNHEALTHY: $unhealthy" || echo "  health : none unhealthy"
+  exited=$(docker ps -a --filter status=exited --format '{{.Names}}' | tr '\n' ' ')
+  [ -n "$exited" ] && echo "  exited : $exited"
+fi
+echo "[systemd failed units]"
+f=$(systemctl --failed --no-legend --plain 2>/dev/null | awk '{print $1}' | tr '\n' ' ')
+[ -n "$f" ] && echo "  FAILED : $f" || echo "  none"
+echo "[security]"
+if command -v fail2ban-client >/dev/null 2>&1; then
+  b=$(fail2ban-client status sshd 2>/dev/null | grep 'Currently banned' | grep -oE '[0-9]+$')
+  echo "  fail2ban sshd banned now: ${b:-n/a (needs root)}"
+fi
+ufw status 2>/dev/null | head -1 | sed 's/^/  ufw    : /'
+echo "  pending apt updates: $(apt-get -s -o Debug::NoLocking=true upgrade 2>/dev/null | grep -c '^Inst')"
+echo "[network traffic $PUB_IF]"
+vnstat -i "$PUB_IF" --oneline b 2>/dev/null | awk -F';' 'NF>=11{printf "  today rx/tx: %s / %s   month rx/tx: %s / %s\n",$4,$5,$9,$10}' || true
+vnstat -i "$PUB_IF" --oneline b 2>/dev/null | grep -q ';' || echo "  vnstat: warming up (no data yet)"
+bar
